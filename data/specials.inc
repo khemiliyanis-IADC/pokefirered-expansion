@@ -351,4 +351,5 @@ gSpecials::
 	def_special HasMovesToRelearn
 	def_special CanTeachMoveBoxMon
 	def_special SetStarterBallSpecies
+	def_special BoostPlayerStarterIvs
 gSpecialsEnd::

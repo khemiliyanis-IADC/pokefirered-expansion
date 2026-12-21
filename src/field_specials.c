@@ -1824,6 +1824,43 @@ void SetStarterBallSpecies(void)
     VarSet(VAR_TEMP_3, starters[rivalNum]);  // RIVAL_STARTER_SPECIES
 }
 
+// Starter pris par le rival dans le labo (la balle opposée à celle du joueur)
+enum Species GetRivalStarterSpecies(void)
+{
+    u16 playerNum = VarGet(VAR_STARTER_MON);
+    enum Species starters[STARTER_COUNT];
+
+    if (playerNum >= STARTER_COUNT)
+        playerNum = 0;
+    GetStarterTriple(starters);
+    return starters[(playerNum == 0) ? 2 : (playerNum == 1) ? 0 : 1];
+}
+
+#define STARTER_MIN_IV 21
+
+// Donne au dernier Pokémon reçu (le starter) des IVs entre 21 et 31 dans chaque stat
+void BoostPlayerStarterIvs(void)
+{
+    static const u8 ivStats[] = {
+        MON_DATA_HP_IV, MON_DATA_ATK_IV, MON_DATA_DEF_IV,
+        MON_DATA_SPEED_IV, MON_DATA_SPATK_IV, MON_DATA_SPDEF_IV,
+    };
+    struct Pokemon *mon;
+    u32 iv;
+    u32 i;
+
+    if (gPlayerPartyCount == 0)
+        return;
+
+    mon = &gPlayerParty[gPlayerPartyCount - 1];
+    for (i = 0; i < ARRAY_COUNT(ivStats); i++)
+    {
+        iv = STARTER_MIN_IV + (Random() % (31 - STARTER_MIN_IV + 1));
+        SetMonData(mon, ivStats[i], &iv);
+    }
+    CalculateMonStats(mon);
+}
+
 enum Species GetStarterSpecies(void)
 {
     return GetStarterSpeciesById(VarGet(VAR_STARTER_MON));

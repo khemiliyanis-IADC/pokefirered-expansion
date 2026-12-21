@@ -36,6 +36,8 @@ void TV_PrintIntToStringVar(u8 varidx, s32 number);
 void UpdateFrontierGambler(u16 daysSince);
 void UpdateFrontierManiac(u16 daysSince);
 
-void SetStarterBallSpecies(void); // ajouté
+void SetStarterBallSpecies(void);
+enum Species GetRivalStarterSpecies(void);
+void BoostPlayerStarterIvs(void);
 
 #endif // GUARD_FIELD_SPECIALS_H

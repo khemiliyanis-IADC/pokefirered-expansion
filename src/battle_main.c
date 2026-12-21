@@ -26,6 +26,7 @@
 #include "event_data.h"
 #include "evolution_scene.h"
 #include "frontier_util.h"
+#include "field_specials.h"
 #include "field_weather.h"
 #include "follower_npc.h"
 #include "graphics.h"
@@ -2093,6 +2094,32 @@ u8 CreateNPCTrainerPartyFromTrainer(struct Pokemon *party, const struct Trainer 
     return trainer->partySize;
 }
 
+// Remplace le Pokémon du rival dans le labo par le starter qu'il a pris
+static void ApplyRivalLabStarter(struct Pokemon *mon)
+{
+    static const u8 ivStats[] = {
+        MON_DATA_HP_IV, MON_DATA_ATK_IV, MON_DATA_DEF_IV,
+        MON_DATA_SPEED_IV, MON_DATA_SPATK_IV, MON_DATA_SPDEF_IV,
+    };
+    static const u8 evStats[] = {
+        MON_DATA_HP_EV, MON_DATA_ATK_EV, MON_DATA_DEF_EV,
+        MON_DATA_SPEED_EV, MON_DATA_SPATK_EV, MON_DATA_SPDEF_EV,
+    };
+    struct OriginalTrainerId otId = OTID_STRUCT_RANDOM_NO_SHINY;
+    u32 personality = GetMonData(mon, MON_DATA_PERSONALITY);
+    u32 level = GetMonData(mon, MON_DATA_LEVEL);
+    u32 zero = 0;
+    u8 ev = 85; // 85 x 6 = 510, le maximum total
+    u32 i;
+
+    CreateMon(mon, GetRivalStarterSpecies(), level, personality, otId);
+    for (i = 0; i < ARRAY_COUNT(ivStats); i++)
+        SetMonData(mon, ivStats[i], &zero);
+    for (i = 0; i < ARRAY_COUNT(evStats); i++)
+        SetMonData(mon, evStats[i], &ev);
+    CalculateMonStats(mon);
+}
+
 static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 firstTrainer)
 {
     u8 retVal;
@@ -2116,6 +2143,12 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 fir
     {
         retVal = CreateNPCTrainerPartyFromTrainer(party, GetTrainerStructFromId(trainerNum), firstTrainer, gBattleTypeFlags);
     }
+
+    if (trainerNum == TRAINER_RIVAL_OAKS_LAB_SQUIRTLE
+     || trainerNum == TRAINER_RIVAL_OAKS_LAB_BULBASAUR
+     || trainerNum == TRAINER_RIVAL_OAKS_LAB_CHARMANDER)
+        ApplyRivalLabStarter(&party[0]);
+
     return retVal;
 }
 
