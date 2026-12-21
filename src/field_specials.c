@@ -1735,17 +1735,93 @@ void ForcePlayerToStartSurfing(void)
     SetPlayerAvatarTransitionState(PLAYER_AVATAR_STATE_SURFING);
 }
 
-static const enum Species sStarterSpecies[] = {
-    SPECIES_PIKACHU,
-    SPECIES_NUMEL,
-    SPECIES_CHARMANDER
+// Espèces de premier stade pouvant devenir starter
+static const enum Species sStarterPool[] = {
+    // Gen 1
+    SPECIES_BULBASAUR, SPECIES_CHARMANDER, SPECIES_SQUIRTLE, SPECIES_CATERPIE,
+    SPECIES_WEEDLE, SPECIES_PIDGEY, SPECIES_RATTATA, SPECIES_SPEAROW,
+    SPECIES_EKANS, SPECIES_PIKACHU, SPECIES_SANDSHREW, SPECIES_NIDORAN_F,
+    SPECIES_NIDORAN_M, SPECIES_VULPIX, SPECIES_ZUBAT, SPECIES_ODDISH,
+    SPECIES_PARAS, SPECIES_VENONAT, SPECIES_DIGLETT, SPECIES_MEOWTH,
+    SPECIES_PSYDUCK, SPECIES_MANKEY, SPECIES_GROWLITHE, SPECIES_POLIWAG,
+    SPECIES_ABRA, SPECIES_MACHOP, SPECIES_BELLSPROUT, SPECIES_TENTACOOL,
+    SPECIES_GEODUDE, SPECIES_PONYTA, SPECIES_SLOWPOKE, SPECIES_MAGNEMITE,
+    SPECIES_DODUO, SPECIES_SEEL, SPECIES_GRIMER, SPECIES_SHELLDER,
+    SPECIES_GASTLY, SPECIES_ONIX, SPECIES_DROWZEE, SPECIES_KRABBY,
+    SPECIES_VOLTORB, SPECIES_CUBONE, SPECIES_KOFFING, SPECIES_RHYHORN,
+    SPECIES_HORSEA, SPECIES_GOLDEEN, SPECIES_STARYU, SPECIES_MAGIKARP,
+    SPECIES_EEVEE, SPECIES_DRATINI,
+    // Gen 2
+    SPECIES_CHIKORITA, SPECIES_CYNDAQUIL, SPECIES_TOTODILE, SPECIES_HOOTHOOT,
+    SPECIES_LEDYBA, SPECIES_SPINARAK, SPECIES_MAREEP, SPECIES_HOPPIP,
+    SPECIES_WOOPER, SPECIES_PINECO, SPECIES_SNUBBULL, SPECIES_SWINUB,
+    SPECIES_HOUNDOUR, SPECIES_PHANPY, SPECIES_LARVITAR, SPECIES_SLUGMA,
+    // Gen 3
+    SPECIES_TREECKO, SPECIES_TORCHIC, SPECIES_MUDKIP, SPECIES_POOCHYENA,
+    SPECIES_ZIGZAGOON, SPECIES_WURMPLE, SPECIES_LOTAD, SPECIES_SEEDOT,
+    SPECIES_TAILLOW, SPECIES_WINGULL, SPECIES_RALTS, SPECIES_SURSKIT,
+    SPECIES_SHROOMISH, SPECIES_SLAKOTH, SPECIES_NINCADA, SPECIES_WHISMUR,
+    SPECIES_MAKUHITA, SPECIES_ELECTRIKE, SPECIES_NUMEL, SPECIES_TRAPINCH,
+    SPECIES_SWABLU, SPECIES_BAGON, SPECIES_BELDUM,
 };
+
+#define STARTER_COUNT 3
+
+// Tire 3 espèces différentes à partir du numéro de dresseur (stable pour une même partie)
+static void GetStarterTriple(enum Species out[STARTER_COUNT])
+{
+    u32 state = ((u32)gSaveBlock2Ptr->playerTrainerId[3] << 24)
+              | ((u32)gSaveBlock2Ptr->playerTrainerId[2] << 16)
+              | ((u32)gSaveBlock2Ptr->playerTrainerId[1] << 8)
+              |  (u32)gSaveBlock2Ptr->playerTrainerId[0];
+    u32 i, j;
+
+    state ^= 0x5F3759DF;
+    for (i = 0; i < STARTER_COUNT; i++)
+    {
+        enum Species candidate;
+        bool8 duplicate;
+
+        do
+        {
+            state = state * 1103515245 + 12345;
+            candidate = sStarterPool[(state >> 16) % ARRAY_COUNT(sStarterPool)];
+            duplicate = FALSE;
+            for (j = 0; j < i; j++)
+            {
+                if (out[j] == candidate)
+                    duplicate = TRUE;
+            }
+        } while (duplicate);
+        out[i] = candidate;
+    }
+}
 
 static enum Species GetStarterSpeciesById(u16 idx)
 {
-    if (idx >= ARRAY_COUNT(sStarterSpecies))
+    enum Species starters[STARTER_COUNT];
+
+    if (idx >= STARTER_COUNT)
         idx = 0;
-    return sStarterSpecies[idx];
+    GetStarterTriple(starters);
+    return starters[idx];
+}
+
+// Appelé par les scripts des Poké Balls : remplit l'espèce du joueur et celle du rival
+void SetStarterBallSpecies(void)
+{
+    u16 playerNum = VarGet(VAR_TEMP_1); // PLAYER_STARTER_NUM
+    u16 rivalNum;
+    enum Species starters[STARTER_COUNT];
+
+    if (playerNum >= STARTER_COUNT)
+        playerNum = 0;
+    // Même logique que ton script : 0 -> balle 2, 1 -> balle 0, 2 -> balle 1
+    rivalNum = (playerNum == 0) ? 2 : (playerNum == 1) ? 0 : 1;
+
+    GetStarterTriple(starters);
+    VarSet(VAR_TEMP_2, starters[playerNum]); // PLAYER_STARTER_SPECIES
+    VarSet(VAR_TEMP_3, starters[rivalNum]);  // RIVAL_STARTER_SPECIES
 }
 
 enum Species GetStarterSpecies(void)
