@@ -5953,10 +5953,18 @@ void ItemUseCB_RareCandy(u8 taskId, TaskFunc func)
     struct Pokemon *mon = &gPlayerParty[gPartyMenu.slotId];
     u16 *itemPtr = &gSpecialVar_ItemId;
     bool8 cannotUseEffect;
+    bool8 capReached; // MODIF : nouvelle variable
     u8 holdEffectParam = GetItemHoldEffectParam(*itemPtr);
 
     sInitialLevel = GetMonData(mon, MON_DATA_LEVEL);
-    if (!(B_RARE_CANDY_CAP && sInitialLevel >= GetCurrentLevelCap()))
+
+    // MODIF : la boîte à bonbons a son propre plafond, le Super Bonbon garde l'ancien
+    if (*itemPtr == ITEM_CANDY_BOX)
+        capReached = (sInitialLevel >= GetCandyBoxLevelCap());
+    else
+        capReached = (B_RARE_CANDY_CAP && sInitialLevel >= GetCurrentLevelCap());
+
+    if (!capReached) // MODIF : remplace l'ancien test avec GetCurrentLevelCap
     {
         GetMonLevelUpWindowStats(mon, sLevelUpStatsBefore);
         cannotUseEffect = ExecuteTableBasedItemEffect(mon, *itemPtr, gPartyMenu.slotId, 0);
@@ -5984,7 +5992,8 @@ void ItemUseCB_RareCandy(u8 taskId, TaskFunc func)
         if (targetSpecies != SPECIES_NONE)
         {
             GetEvolutionTargetSpecies(mon, EVO_MODE_NORMAL, ITEM_NONE, NULL, &canStopEvo, DO_EVO);
-            RemoveBagItem(gSpecialVar_ItemId, 1);
+            if (gSpecialVar_ItemId != ITEM_CANDY_BOX) // MODIF : la boîte n'est jamais consommée
+                RemoveBagItem(gSpecialVar_ItemId, 1);
             FreePartyPointers();
             gCB2_AfterEvolution = gPartyMenu.exitCallback;
             BeginEvolutionScene(mon, targetSpecies, canStopEvo, gPartyMenu.slotId);
@@ -6023,7 +6032,8 @@ static void ItemUseCB_RareCandyStep(u8 taskId, TaskFunc func)
     gPartyMenuUseExitCallback = TRUE;
     ItemUse_SetQuestLogEvent(QL_EVENT_USED_ITEM, mon, gSpecialVar_ItemId, 0xFFFF);
     UpdateMonDisplayInfoAfterRareCandy(gPartyMenu.slotId, mon);
-    RemoveBagItem(gSpecialVar_ItemId, 1);
+    if (gSpecialVar_ItemId != ITEM_CANDY_BOX)
+        RemoveBagItem(gSpecialVar_ItemId, 1);
     GetMonNickname(mon, gStringVar1);
     if (sFinalLevel > sInitialLevel)
     {

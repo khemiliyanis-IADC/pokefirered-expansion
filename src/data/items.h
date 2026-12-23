@@ -15828,6 +15828,39 @@ const struct ItemInfo gItemsInfo[] =
         .iconPic = gItemIcon_PokeshiDoll,
         .iconPalette = gItemIconPalette_PokeshiDoll,
     },
+
+    // pour changer la cap : setvar VAR_CANDY_BOX_CAP, 18
+    [ITEM_CANDY_BOX] =
+    {
+        .name = ITEM_NAME("Candy Box"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "Raises the level "
+            "of a Pokémon by\n"
+            "one, up to level cap."),
+        .importance = 1,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_PARTY_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_RareCandy,
+        .effect = gItemEffect_RareCandy,
+        .iconPic = gItemIcon_RareCandy,
+        .iconPalette = gItemIconPalette_RareCandy,
+    },
+
+        [ITEM_REPEL_CHARM] =
+    {
+        .name = ITEM_NAME("Repel Charm"),
+        .price = 0,
+        .description = COMPOUND_STRING(
+            "Switch it ON to keep\n"
+            "wild Pokémon away."),
+        .importance = 1,
+        .pocket = POCKET_KEY_ITEMS,
+        .type = ITEM_USE_BAG_MENU,
+        .fieldUseFunc = ItemUseOutOfBattle_RepelCharm,
+        .iconPic = gItemIcon_Repel,
+        .iconPalette = gItemIconPalette_Repel,
+    },
 };
 
 #undef ITEM_NAME

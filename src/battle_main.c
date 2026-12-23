@@ -2113,6 +2113,9 @@ static void ApplyRivalLabStarter(struct Pokemon *mon)
     u32 i;
 
     CreateMon(mon, GetRivalStarterSpecies(), level, personality, otId);
+    GiveMonInitialMoveset(mon);
+    for (i = 0; i < ARRAY_COUNT(ivStats); i++)
+        SetMonData(mon, ivStats[i], &zero);
     for (i = 0; i < ARRAY_COUNT(ivStats); i++)
         SetMonData(mon, ivStats[i], &zero);
     for (i = 0; i < ARRAY_COUNT(evStats); i++)
@@ -2144,9 +2147,10 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 fir
         retVal = CreateNPCTrainerPartyFromTrainer(party, GetTrainerStructFromId(trainerNum), firstTrainer, gBattleTypeFlags);
     }
 
-    if (trainerNum == TRAINER_RIVAL_OAKS_LAB_SQUIRTLE
-     || trainerNum == TRAINER_RIVAL_OAKS_LAB_BULBASAUR
-     || trainerNum == TRAINER_RIVAL_OAKS_LAB_CHARMANDER)
+    if ((gBattleTypeFlags & BATTLE_TYPE_TRAINER)
+     && (trainerNum == TRAINER_RIVAL_OAKS_LAB_SQUIRTLE
+      || trainerNum == TRAINER_RIVAL_OAKS_LAB_BULBASAUR
+      || trainerNum == TRAINER_RIVAL_OAKS_LAB_CHARMANDER))
         ApplyRivalLabStarter(&party[0]);
 
     return retVal;

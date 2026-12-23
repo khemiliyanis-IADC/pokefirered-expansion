@@ -94,6 +94,8 @@ static const u8 sText_RepelEffectsLingered[] = _("But the effects of a REPEL\nli
 static const u8 sText_LureEffectsLingered[] = _("But the effects of a Lure\nlingered from earlier.{PAUSE_UNTIL_PRESS}");
 static const u8 sText_UsedVar2WildLured[] = _("{PLAYER} used the\n{STR_VAR_2}.\pWild POKéMON will be lured.{PAUSE_UNTIL_PRESS}");
 static const u8 sText_UsedVar2WildRepelled[] = _("{PLAYER} used the\n{STR_VAR_2}.\pWild POKéMON will be repelled.{PAUSE_UNTIL_PRESS}");
+static const u8 sText_RepelCharmOn[] = _("The REPEL CHARM was turned ON.{PAUSE_UNTIL_PRESS}");
+static const u8 sText_RepelCharmOff[] = _("The REPEL CHARM was turned OFF.{PAUSE_UNTIL_PRESS}");
 static const u8 sText_BoxFull[] = _("The BOX is full.{PAUSE_UNTIL_PRESS}");
 static const u8 sText_PowderQty[] = _("POWDER QTY: {STR_VAR_1}{PAUSE_UNTIL_PRESS}");
 static const u8 sText_PlayedPokeFluteCatchy[] = _("Played the POKé FLUTE.\pNow, that's a catchy tune!{PAUSE_UNTIL_PRESS}");
@@ -748,6 +750,20 @@ void ItemUseOutOfBattle_Repel(u8 taskId)
         DisplayItemMessage(taskId, FONT_NORMAL, sText_RepelEffectsLingered, CloseItemMessage);
     else
         DisplayItemMessageInBattlePyramid(taskId, sText_RepelEffectsLingered, Task_CloseBattlePyramidBagMessage);
+}
+
+void ItemUseOutOfBattle_RepelCharm(u8 taskId)
+{
+    if (FlagGet(FLAG_REPEL_CHARM_ACTIVE))
+    {
+        FlagClear(FLAG_REPEL_CHARM_ACTIVE);
+        DisplayItemMessage(taskId, FONT_NORMAL, sText_RepelCharmOff, CloseItemMessage);
+    }
+    else
+    {
+        FlagSet(FLAG_REPEL_CHARM_ACTIVE);
+        DisplayItemMessage(taskId, FONT_NORMAL, sText_RepelCharmOn, CloseItemMessage);
+    }
 }
 
 static void Task_StartUseRepel(u8 taskId)

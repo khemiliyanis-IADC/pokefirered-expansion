@@ -366,4 +366,6 @@
 #define NPC_TEXT_COLOR_NEUTRAL   3 // Black, for inanimate objects and messages from the game
 #define NPC_TEXT_COLOR_DEFAULT 255 // If an NPC is selected, use the color specified by GetColorFromTextColorTable, otherwise use Neutral.
 
+#define VAR_CANDY_BOX_CAP VAR_0x4095
+
 #endif // GUARD_CONSTANTS_VARS_H

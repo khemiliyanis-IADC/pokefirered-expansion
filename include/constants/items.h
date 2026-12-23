@@ -1049,6 +1049,8 @@ enum __attribute__((packed)) Item
     ITEM_TATSUGIRINITE = 872,
     ITEM_GLIMMORANITE = 873,
 
+    ITEM_CANDY_BOX = 874, // infinite rare candy with level cap
+    ITEM_REPEL_CHARM = 875, // infinite repel   
     ITEMS_COUNT,
     ITEM_FIELD_ARROW = ITEMS_COUNT,
 };

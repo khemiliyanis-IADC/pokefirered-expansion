@@ -20,6 +20,7 @@
 #include "constants/item.h"
 #include "constants/items.h"
 #include "constants/maps.h"
+#include "constants/vars.h"
 
 #define DUMMY_PC_BAG_POCKET                 \
 {                                           \
@@ -970,8 +971,25 @@ u8 GetItemHoldEffectParam(enum Item itemId)
     return gItemsInfo[SanitizeItemId(itemId)].holdEffectParam;
 }
 
+static const u8 sText_CandyBoxDescription[] = _("Raises the level of a Pokémon by\none. Limit: Lv. ");
+static u8 sCandyBoxDescriptionBuffer[64];
+
+// Plafond de niveau de la boîte à bonbons (10 tant que la variable n'a pas été réglée)
+u32 GetCandyBoxLevelCap(void)
+{
+    u32 cap = VarGet(VAR_CANDY_BOX_CAP);
+
+    return (cap == 0) ? 5 : cap;
+}
+
 const u8 *GetItemDescription(enum Item itemId)
 {
+    if (itemId == ITEM_CANDY_BOX)
+    {
+        u8 *ptr = StringCopy(sCandyBoxDescriptionBuffer, sText_CandyBoxDescription);
+        ConvertIntToDecimalStringN(ptr, GetCandyBoxLevelCap(), STR_CONV_MODE_LEFT_ALIGN, 3);
+        return sCandyBoxDescriptionBuffer;
+    }
     return gItemsInfo[SanitizeItemId(itemId)].description;
 }
 

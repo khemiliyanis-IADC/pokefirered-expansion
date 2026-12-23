@@ -133,6 +133,7 @@ u32 GetItemFlingPower(enum Item itemId);
 u32 GetItemPrice(enum Item itemId);
 u32 GetItemSellPrice(enum Item itemId);
 u32 GetItemStatus1Mask(enum Item itemId);
+u32 GetCandyBoxLevelCap(void);
 u8 *CopyItemName(enum Item itemId, u8 *string);
 u8 *CopyItemNameHandlePlural(enum Item itemId, u8 *string, u32 quantity);
 u8 CountItemsInPC(void);

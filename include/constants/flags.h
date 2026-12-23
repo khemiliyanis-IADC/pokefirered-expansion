@@ -1545,7 +1545,7 @@
 // Temp flag aliases
 #define FLAG_TEMP_HIDE_FOLLOWER                 FLAG_TEMP_E
 
-
+#define FLAG_REPEL_CHARM_ACTIVE FLAG_0x0C0
 
 #if TESTING
 #define TESTING_FLAGS_START                     0x5000
